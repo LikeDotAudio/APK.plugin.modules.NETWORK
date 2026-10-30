@@ -9,8 +9,8 @@ The network module description — what is on the far end of an interface (route
 | **Recipe** | none — data, not a container: other stacks read it or copy it in |
 | **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.plugin.modules.NETWORK.git) |
 | **Manifests** | `SRC/NETWORK.json` and one per kind: `SRC/ROUTER/ROUTER.json`, `SRC/SWITCH/SWITCH.json`, `SRC/WIFI PORT/WIFI PORT.json` — 4 files |
-| **Crate** | `apkaudio-plugin-modules-network` (`SRC/Cargo.toml`, `SRC/src/main.rs`) — a stub binary that prints its name and nothing else |
-| **Used by** | the crate is a member of the `DISCOVERY.Engine/SRC` workspace, so every image that builds that workspace copies `SRC/` in (`DISCOVERY.Engine`, `NODE.BareMetal`, `DATABUS.Broker.MQTT` Dockerfiles). No code in the tree opens the JSON manifests by path |
+| **Crate** | `apkaudio-plugin-modules-network` (`SRC/Cargo.toml`, `SRC/build.rs`, `SRC/src/lib.rs`, `SRC/src/main.rs`) — the manifests' reader: `build.rs` compiles every `SRC/**/*.json` in, `read()` parses each and refuses one that is not a single `OcaBin` named after its file, has no `Identity.topic` under the node root, reuses another's topic, or declares a widget topic outside its own; the binary prints `path  topic  interface` per manifest |
+| **Used by** | the crate is a member of the `DISCOVERY.Engine/SRC` workspace, so every image that builds that workspace copies `SRC/` in (`DISCOVERY.Engine`, `NODE.BareMetal`, `DATABUS.Broker.MQTT` Dockerfiles). The crate is the manifests' only reader (compiled in, not opened by path) |
 
 Was `APK:BareMetal/PLUGINS/PLUGIN:modules:NETWORK`.
 
@@ -18,7 +18,8 @@ Was `APK:BareMetal/PLUGINS/PLUGIN:modules:NETWORK`.
 
 ```bash
 cd ../../DISCOVERY.Engine/SRC
-cargo check -p apkaudio-plugin-modules-network    # passes, 2026-10-30
+cargo test -p apkaudio-plugin-modules-network     # reads all 4, 2026-10-30
+cargo run -q -p apkaudio-plugin-modules-network   # the catalogue: path, topic, interface
 ```
 
 ## Philosophy
