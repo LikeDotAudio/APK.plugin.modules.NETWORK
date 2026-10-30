@@ -1,5 +1,7 @@
 # DATA.NETWORK
 
+**Wiki:** [Documentation/README.md](Documentation/README.md) — principles, architecture, delivery.
+
 The network module description — what is on the far end of an interface (router, switch, Wi-Fi port) before anything has confirmed what it is, written as AES70-shaped frames.
 
 | | |
