@@ -12,6 +12,11 @@
 
 /// Every manifest topic sits under this root.
 pub const TOPIC_ROOT: &str = "APK.audio/System/BareMetal/NETWORK/{node}";
+/// The contract's BareMetal target this tree publishes under — one of
+/// `apkaudio_contracts::topics::BAREMETAL_TARGETS` (DA-03).
+pub const TARGET: &str = "NETWORK";
+/// The placeholder a manifest writes where the node's name goes.
+pub const NODE_PLACEHOLDER: &str = "{node}";
 /// How many manifests SRC/ holds (the README counts the same files).
 pub const EXPECTED_FILES: usize = 4;
 use serde_json::Value;
@@ -48,6 +53,21 @@ fn lbl<'a>(identity: &'a Value, field: &str) -> Option<&'a str> {
     identity.get("fields")?.get(field)?.get("lbl")?.as_str()
 }
 
+/// Is `topic` (with the node placeholder filled in) a bareMetal topic of
+/// [`TARGET`] by the contract's own parse? The literal [`TOPIC_ROOT`] prefix
+/// says where the node sits; this says the family is declared at all.
+pub fn in_contract(topic: &str) -> Result<(), String> {
+    use apkaudio_contracts::topics::{parse, ParsedTopic};
+    let concrete = topic.replace(NODE_PLACEHOLDER, "node");
+    match parse(&concrete) {
+        ParsedTopic::BareMetal { target, .. }
+        | ParsedTopic::BareMetalCommand { target, .. }
+        | ParsedTopic::BareMetalStream { target, .. }
+            if target == TARGET => Ok(()),
+        other => Err(format!("{topic} is not a declared bareMetal/{TARGET} topic (parsed as {other:?})")),
+    }
+}
+
 /// Parse and check one manifest.
 pub fn read_one(path: &'static str, text: &str) -> Result<Module, String> {
     let doc: Value = serde_json::from_str(text).map_err(|e| format!("{path}: not JSON: {e}"))?;
@@ -69,6 +89,7 @@ pub fn read_one(path: &'static str, text: &str) -> Result<Module, String> {
     if !topic.starts_with(TOPIC_ROOT) {
         return Err(format!("{path}: topic {topic} is not under {TOPIC_ROOT}"));
     }
+    in_contract(topic).map_err(|e| format!("{path}: {e}"))?;
     let mut widget_topics = 0;
     for (bname, block) in blocks {
         let Some(fields) = block.get("fields").and_then(Value::as_object) else { continue };
@@ -77,6 +98,7 @@ pub fn read_one(path: &'static str, text: &str) -> Result<Module, String> {
                 if !t.starts_with(topic) {
                     return Err(format!("{path}: {bname}.{fname} topic {t} is not under {topic}"));
                 }
+                in_contract(t).map_err(|e| format!("{path}: {bname}.{fname}: {e}"))?;
                 widget_topics += 1;
             }
         }
@@ -113,6 +135,21 @@ mod tests {
     fn every_manifest_reads() {
         let all = read().unwrap();
         assert_eq!(all.len(), EXPECTED_FILES, "manifest count changed; update EXPECTED_FILES and the README");
+    }
+
+    #[test]
+    fn the_root_is_the_contracts_baremetal_family() {
+        assert!(apkaudio_contracts::topics::is_baremetal_target(TARGET));
+        assert_eq!(
+            TOPIC_ROOT.replace(NODE_PLACEHOLDER, "node"),
+            apkaudio_contracts::topics::baremetal(TARGET, &["node"]).unwrap()
+        );
+    }
+
+    #[test]
+    fn a_topic_outside_the_target_is_refused() {
+        assert!(in_contract("APK.audio/System/BareMetal/Arduino/{node}").is_err());
+        assert!(in_contract("APK.audio/Gui/x").is_err());
     }
 
     #[test]
