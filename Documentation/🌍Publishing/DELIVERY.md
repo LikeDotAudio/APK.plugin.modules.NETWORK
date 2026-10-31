@@ -9,6 +9,7 @@ Build check: `cd ../../DISCOVERY.Engine/SRC && cargo test -p apkaudio-plugin-mod
 **Not automated:** no CI runs the reader, no live URL.
 
 ## Delivered from the 2026-10-30 audit
+- **Release tag `network-v0.2.0`** — pushed 2026-10-31 with the owner's go-ahead.
 
 - **Announce contract tested, one spelling** — tests `the_announce_topic_is_the_contracts` (manifest topic = W01 builder `topics::baremetal("NETWORK", [id, "announce"])`, and a published topic binds back to `NETWORK.json`) and `the_announce_row_is_described` (required row fields declared, table headers ⊆ payload fields, `module` values are folders of this tree). Read-only comparison with WEB.OsApi on 2026-10-30: `network_candidates.py` row keys = `payload.fields` (same set), `os_topics.CANDIDATE_TOPIC` = `{SYSTEM}/BareMetal/NETWORK/{node}/announce`. The publisher's own test against this file is handed off to WEB.OsApi. Verified: `cd PODS/POD.THICK/DISCOVERY.Engine/SRC && cargo test -p apkaudio-plugin-modules-network` (3 pass).
 - **Announce payload described** — `NETWORK.json` gains `phase: live`, `implemented_by` (WEB.OsApi discovery_sweep.py) and `payload` {`retained`, `fields` with a line each}; the Candidates table's `node`/`last_seen` headers (which no row carried) became `id`/`announced_at`.
