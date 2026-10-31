@@ -28,4 +28,4 @@ Score key: 3 meets the standard · 2 minor gaps · 1 significant gaps · 0 absen
 ## Findings
 1. **Good — the reader enforces the contract.** `apkaudio-ocabin` checks shape, `schema_version`, `phase`, contract-built root and contract grammar, unique topics and layout; `build.rs` compiles the JSON in.
 2. **Good — matches a live publisher.** `…/NETWORK/{node}/announce` is published by `WEB.OsApi/SRC/discovery_sweep.py` with `confirmed: false` rows; `NETWORK.json` now says so (`phase: live`, `implemented_by`, `payload`).
-3. **Needs owner: push DATA.ESP32 and tag.** Standalone form landed (a06c158; engine 464b00d). A clone of this repo alone fetches `apkaudio-ocabin` at DATA.ESP32 rev 194ab9d, which needs that repo pushed; tags are the owner's.
+3. **Waiting on a tag.** DATA.ESP32 is pushed and this crate pins `apkaudio-ocabin` at 35cc7e5 (sdk-v0.6); a standalone clone builds and passes. Release tag `network-v0.2.0` requested.

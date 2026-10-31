@@ -5,6 +5,6 @@ What this repo should change to meet the standard, most valuable first. Source: 
 
 | # | Improvement | Category | Effort (S/M/L) | Evidence |
 |---|---|---|---|---|
-| 1 | Push DATA.ESP32 (this crate pins `apkaudio-ocabin` at its rev 194ab9d) and tag releases — needs owner. | Change management | S | `SRC/Cargo.toml` `rev` |
+| 1 | Tag a release (`network-v0.2.0`, crate 0.2.0) — TAG-REQUEST to the coordinator. | Change management | S | no tags |
 
 Everything else from the audit is delivered — see [🌍Publishing/DELIVERY.md](../%F0%9F%8C%8DPublishing/DELIVERY.md).

@@ -17,4 +17,4 @@ Build check: `cd ../../DISCOVERY.Engine/SRC && cargo test -p apkaudio-plugin-mod
 - **Router / switch / Wi-Fi topics have no publisher** — said in the data: those three manifests are `"phase": "planned"`.
 - **CC-02** — the marker key is `phase`, not `status`; `check_state_words.py` 0 findings.
 - **Standalone crate (unused deps / relative paths)** — no `workspace =`, `apkaudio-ocabin` by DATA.ESP32 rev (a06c158, applied by W02 from this batch's patch; engine members/ + [patch] 464b00d). Verified: `cd PODS/POD.THICK/DISCOVERY.Engine/SRC && cargo test --locked -p apkaudio-plugin-modules-network` (3 pass).
-
+- **Standalone clone resolves from GitHub** — Verified 2026-10-30: `git archive HEAD` of DATA.NTP, DATA.PI and DATA.NETWORK, extracted alone, `cargo test` resolves `apkaudio-ocabin` (DATA.ESP32 35cc7e5) and the contracts (sdk-v0.6) from GitHub and passes (2 / 2 / 3).
