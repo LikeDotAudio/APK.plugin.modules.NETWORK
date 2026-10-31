@@ -1,6 +1,30 @@
 {
   "NETWORK": {
     "type": "OcaBin",
+    "schema_version": 1,
+    "phase": "live",
+    "implemented_by": "WEB.OsApi SRC/discovery_sweep.py (CANDIDATE_TOPIC, confirmed:false rows)",
+    "payload": {
+      "retained": true,
+      "encoding": "JSON object, one per physical interface",
+      "fields": {
+        "id": "`<interface>-<MAC>` (network_candidates.node_id) — also the {node} topic segment",
+        "hello": "\"<first candidate> candidate\" — the interface's one-line hello",
+        "interface": "kernel interface name, e.g. enp12s0",
+        "kind": "\"ethernet\" | \"wireless\"",
+        "module": "the module manifest in this tree the far end would be: \"NETWORK/SWITCH\" | \"NETWORK/WIFI PORT\"",
+        "candidate_for": "what the far end may be, most likely first",
+        "evidence": "everything true about the interface that supports the guess",
+        "confirmed": "always false — nothing has asked the far end anything",
+        "mac": "the interface's MAC",
+        "speed": "link speed as the kernel reports it",
+        "local": "the interface's own addresses",
+        "state": "operstate",
+        "carrier": "carrier flag",
+        "driver": "kernel driver",
+        "announced_at": "unix seconds of this announcement"
+      }
+    },
     "description": {
       "En": "🔀 What is on the far end of an interface, before anything has confirmed what it is."
     },
@@ -52,13 +76,13 @@
         "description": "NETWORK — every interface, and what it announces is probably out there",
         "topic": "APK.audio/System/BareMetal/NETWORK/+/announce",
         "headers": [
-          "node",
+          "id",
           "interface",
           "hello",
           "candidate_for",
           "evidence",
           "confirmed",
-          "last_seen"
+          "announced_at"
         ],
         "read_cvs": true,
         "write_cvs": false,

@@ -1,162 +1,84 @@
 //! The reader for this repository's OcaBin manifests (Bare Metal rule 1:
 //! write the reader first). Every `*.json` under `SRC/` is compiled in by
-//! `build.rs`; [`read`] parses each one and holds it to the shape the
-//! README promises, and the binary prints the catalogue it read.
-//!
-//! The rules a manifest must keep:
-//! - one top-level key, an `OcaBin`, named after its file (spaces, dashes,
-//!   dots and colons fold to `_`, case ignored);
-//! - `blocks.Identity.fields.topic.lbl` is its bus topic, under [`TOPIC_ROOT`],
-//!   and no two manifests share one;
-//! - every widget topic in a block's `fields` sits under that module topic.
-
-/// Every manifest topic sits under this root.
-pub const TOPIC_ROOT: &str = "APK.audio/System/BareMetal/NETWORK/{node}";
-/// The contract's BareMetal target this tree publishes under — one of
-/// `apkaudio_contracts::topics::BAREMETAL_TARGETS` (DA-03).
-pub const TARGET: &str = "NETWORK";
-/// The placeholder a manifest writes where the node's name goes.
-pub const NODE_PLACEHOLDER: &str = "{node}";
-/// How many manifests SRC/ holds (the README counts the same files).
-pub const EXPECTED_FILES: usize = 4;
-use serde_json::Value;
+//! `build.rs`; the rules every manifest keeps are the shared
+//! `apkaudio-ocabin` crate's (DATA.ESP32 `SRC/ocabin`), and this crate names
+//! only its tree — plus the one live contract it carries: the `announce` row
+//! WEB.OsApi `discovery_sweep.py` publishes.
 
 include!(concat!(env!("OUT_DIR"), "/manifests.rs"));
 
-/// One manifest, as read.
-#[derive(Debug, Clone)]
-pub struct Module {
-    /// Path under `SRC/`, e.g. `AUDIO/I2S Codec In/I2S Codec In.json`.
-    pub path: &'static str,
-    /// The OcaBin key, e.g. `I2S_Codec_In`.
-    pub key: String,
-    /// `blocks.Identity.fields.interface.lbl`, when the manifest names one.
-    pub interface: Option<String>,
-    /// `blocks.Identity.fields.topic.lbl`.
-    pub topic: String,
-    /// Block names in file order.
-    pub blocks: Vec<String>,
-    /// Widget topics declared in the blocks.
-    pub widget_topics: usize,
+pub use apkaudio_ocabin::{Module, Phase, Tree, SCHEMA_VERSION};
+use serde_json::Value;
+
+/// The contract's BareMetal target this tree publishes under.
+pub const TARGET: &str = "NETWORK";
+/// The placeholder a manifest writes where the node's name goes.
+pub const NODE_PLACEHOLDER: &str = "{node}";
+/// The root manifest — the live one (`announce`).
+pub const ANNOUNCE_MANIFEST: &str = "NETWORK.json";
+
+/// The NETWORK tree, compiled in.
+pub const TREE: Tree = Tree { target: TARGET, placeholder: NODE_PLACEHOLDER, manifests: MANIFESTS, folders: FOLDERS, strays: STRAYS };
+
+/// `APK.audio/System/BareMetal/NETWORK/{node}`, built from the contract.
+pub fn topic_root() -> String {
+    TREE.topic_root().expect("NETWORK is a declared bareMetal target")
 }
 
-fn fold(s: &str) -> String {
-    s.chars()
-        .map(|c| match c {
-            ' ' | '-' | '.' | ':' => '_',
-            c => c.to_ascii_lowercase(),
-        })
-        .collect()
-}
-
-fn lbl<'a>(identity: &'a Value, field: &str) -> Option<&'a str> {
-    identity.get("fields")?.get(field)?.get("lbl")?.as_str()
-}
-
-/// Is `topic` (with the node placeholder filled in) a bareMetal topic of
-/// [`TARGET`] by the contract's own parse? The literal [`TOPIC_ROOT`] prefix
-/// says where the node sits; this says the family is declared at all.
-pub fn in_contract(topic: &str) -> Result<(), String> {
-    use apkaudio_contracts::topics::{parse, ParsedTopic};
-    let concrete = topic.replace(NODE_PLACEHOLDER, "node");
-    match parse(&concrete) {
-        ParsedTopic::BareMetal { target, .. }
-        | ParsedTopic::BareMetalCommand { target, .. }
-        | ParsedTopic::BareMetalStream { target, .. }
-            if target == TARGET => Ok(()),
-        other => Err(format!("{topic} is not a declared bareMetal/{TARGET} topic (parsed as {other:?})")),
-    }
-}
-
-/// Parse and check one manifest.
-pub fn read_one(path: &'static str, text: &str) -> Result<Module, String> {
-    let doc: Value = serde_json::from_str(text).map_err(|e| format!("{path}: not JSON: {e}"))?;
-    let obj = doc.as_object().ok_or_else(|| format!("{path}: not an object"))?;
-    if obj.len() != 1 {
-        return Err(format!("{path}: {} top-level keys, want 1", obj.len()));
-    }
-    let (key, bin) = obj.iter().next().unwrap();
-    let stem = path.rsplit('/').next().unwrap().trim_end_matches(".json");
-    if fold(key) != fold(stem) {
-        return Err(format!("{path}: key {key:?} does not name the file"));
-    }
-    if bin.get("type").and_then(Value::as_str) != Some("OcaBin") {
-        return Err(format!("{path}: {key} is not an OcaBin"));
-    }
-    let blocks = bin.get("blocks").and_then(Value::as_object).ok_or_else(|| format!("{path}: no blocks"))?;
-    let identity = blocks.get("Identity").ok_or_else(|| format!("{path}: no Identity block"))?;
-    let topic = lbl(identity, "topic").ok_or_else(|| format!("{path}: Identity has no topic"))?;
-    if !topic.starts_with(TOPIC_ROOT) {
-        return Err(format!("{path}: topic {topic} is not under {TOPIC_ROOT}"));
-    }
-    in_contract(topic).map_err(|e| format!("{path}: {e}"))?;
-    let mut widget_topics = 0;
-    for (bname, block) in blocks {
-        let Some(fields) = block.get("fields").and_then(Value::as_object) else { continue };
-        for (fname, field) in fields {
-            if let Some(t) = field.get("topic").and_then(Value::as_str) {
-                if !t.starts_with(topic) {
-                    return Err(format!("{path}: {bname}.{fname} topic {t} is not under {topic}"));
-                }
-                in_contract(t).map_err(|e| format!("{path}: {bname}.{fname}: {e}"))?;
-                widget_topics += 1;
-            }
-        }
-    }
-    Ok(Module {
-        path,
-        key: key.clone(),
-        interface: lbl(identity, "interface").map(str::to_owned),
-        topic: topic.to_owned(),
-        blocks: blocks.keys().cloned().collect(),
-        widget_topics,
-    })
-}
-
-/// Read every compiled-in manifest; fails on the first broken one or on a
-/// topic two manifests share.
+/// Read every compiled-in manifest; fails on the first broken one.
 pub fn read() -> Result<Vec<Module>, String> {
-    let mut out: Vec<Module> = Vec::with_capacity(MANIFESTS.len());
-    for (path, text) in MANIFESTS {
-        let m = read_one(path, text)?;
-        if let Some(prev) = out.iter().find(|p| p.topic == m.topic) {
-            return Err(format!("{}: topic {} already used by {}", m.path, m.topic, prev.path));
-        }
-        out.push(m);
-    }
-    Ok(out)
+    TREE.read()
+}
+
+/// The announce row's field names, as `NETWORK.json` `payload.fields`
+/// declares them (the publisher's side is pinned by WEB.OsApi's test against
+/// this same file).
+pub fn announce_fields() -> Vec<String> {
+    let text = MANIFESTS.iter().find(|(p, _)| *p == ANNOUNCE_MANIFEST).expect("NETWORK.json").1;
+    let doc: Value = serde_json::from_str(text).expect("NETWORK.json reads");
+    doc["NETWORK"]["payload"]["fields"].as_object().expect("payload.fields").keys().cloned().collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use apkaudio_contracts::topics::baremetal;
 
     #[test]
     fn every_manifest_reads() {
         let all = read().unwrap();
-        assert_eq!(all.len(), EXPECTED_FILES, "manifest count changed; update EXPECTED_FILES and the README");
+        assert!(!all.is_empty());
+        assert_eq!(topic_root(), "APK.audio/System/BareMetal/NETWORK/{node}");
     }
 
+    /// The announce topic is the contract's builder output, so the manifest,
+    /// the contract and WEB.OsApi (`os_topics.CANDIDATE_TOPIC`, tested against
+    /// this file on its side) spell it one way.
     #[test]
-    fn the_root_is_the_contracts_baremetal_family() {
-        assert!(apkaudio_contracts::topics::is_baremetal_target(TARGET));
-        assert_eq!(
-            TOPIC_ROOT.replace(NODE_PLACEHOLDER, "node"),
-            apkaudio_contracts::topics::baremetal(TARGET, &["node"]).unwrap()
-        );
+    fn the_announce_topic_is_the_contracts() {
+        let all = read().unwrap();
+        let announce = all.iter().find(|m| m.path == ANNOUNCE_MANIFEST).unwrap();
+        assert_eq!(announce.phase, Phase::Live);
+        assert_eq!(announce.topic.replace(NODE_PLACEHOLDER, "enp12s0-345A60BE6FE8"), baremetal(TARGET, &["enp12s0-345A60BE6FE8", "announce"]).unwrap());
+        // a published row binds back to this manifest
+        assert_eq!(TREE.bind(&all, "APK.audio/System/BareMetal/NETWORK/enp12s0-345A60BE6FE8/announce").unwrap().path, ANNOUNCE_MANIFEST);
     }
 
+    /// What the publisher puts in a row, and what the table shows of it.
     #[test]
-    fn a_topic_outside_the_target_is_refused() {
-        assert!(in_contract("APK.audio/System/BareMetal/Arduino/{node}").is_err());
-        assert!(in_contract("APK.audio/Gui/x").is_err());
-    }
-
-    #[test]
-    fn a_broken_manifest_is_refused() {
-        assert!(read_one("X/X.json", r#"{"Y":{"type":"OcaBin","blocks":{}}}"#).is_err());
-        assert!(read_one("X/X.json", r#"{"X":{"type":"OcaBlock","blocks":{}}}"#).is_err());
-        let off_root = r#"{"X":{"type":"OcaBin","blocks":{"Identity":{"fields":{"topic":{"lbl":"elsewhere/x"}}}}}}"#;
-        assert!(read_one("X/X.json", off_root).is_err());
+    fn the_announce_row_is_described() {
+        let fields = announce_fields();
+        for must in ["id", "interface", "kind", "module", "candidate_for", "evidence", "confirmed", "announced_at"] {
+            assert!(fields.iter().any(|f| f == must), "payload.fields lacks {must}");
+        }
+        let text = MANIFESTS.iter().find(|(p, _)| *p == ANNOUNCE_MANIFEST).unwrap().1;
+        let doc: Value = serde_json::from_str(text).unwrap();
+        for h in doc["NETWORK"]["blocks"]["Candidates"]["headers"].as_array().unwrap() {
+            assert!(fields.iter().any(|f| f == h.as_str().unwrap()), "table header {h} is not a payload field");
+        }
+        // `module` names a manifest folder of this tree
+        for module in ["SWITCH", "WIFI PORT"] {
+            assert!(FOLDERS.contains(&module), "{module} is not a folder of this tree");
+        }
     }
 }

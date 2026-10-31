@@ -7,3 +7,14 @@ No image or service of its own. `SRC/` is a `DISCOVERY.Engine/SRC` workspace mem
 Build check: `cd ../../DISCOVERY.Engine/SRC && cargo test -p apkaudio-plugin-modules-network` (reads and checks all 4 manifests). Smoke: `python3 .apk.scripts/smoke.py PODS/POD.THICK/DATA/DATA.NETWORK` (repo pushed) — [SMOKE.md](../%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md).
 
 **Not automated:** no CI runs the reader, no live URL.
+
+## Delivered from the 2026-10-30 audit
+
+- **Announce contract tested, one spelling** — tests `the_announce_topic_is_the_contracts` (manifest topic = W01 builder `topics::baremetal("NETWORK", [id, "announce"])`, and a published topic binds back to `NETWORK.json`) and `the_announce_row_is_described` (required row fields declared, table headers ⊆ payload fields, `module` values are folders of this tree). Read-only comparison with WEB.OsApi on 2026-10-30: `network_candidates.py` row keys = `payload.fields` (same set), `os_topics.CANDIDATE_TOPIC` = `{SYSTEM}/BareMetal/NETWORK/{node}/announce`. The publisher's own test against this file is handed off to WEB.OsApi. Verified: `cd PODS/POD.THICK/DISCOVERY.Engine/SRC && cargo test -p apkaudio-plugin-modules-network` (3 pass).
+- **Announce payload described** — `NETWORK.json` gains `phase: live`, `implemented_by` (WEB.OsApi discovery_sweep.py) and `payload` {`retained`, `fields` with a line each}; the Candidates table's `node`/`last_seen` headers (which no row carried) became `id`/`announced_at`.
+- **Shared reader** — `build.rs` and `src/lib.rs` call `apkaudio-ocabin` (DATA.ESP32 `SRC/ocabin`); the crate names only its `TREE`. Part of the DISCOVERY.Engine workspace (engine, node-baremetal and NMOS facade images), whose Dockerfiles already copy DATA.ESP32/SRC.
+- **Unused deps** — `tokio` and the `apkaudio-contracts` path dependency dropped; contracts are a dev-dependency by SDK tag (the builder the test compares against). Crate 0.2.0. Tags: needs owner.
+- **Router / switch / Wi-Fi topics have no publisher** — said in the data: those three manifests are `"phase": "planned"`.
+- **CC-02** — the marker key is `phase`, not `status`; `check_state_words.py` 0 findings.
+- **Kept by design: engine membership** — standalone form staged (`fix/P06-data-standalone.patch`), applied with the engine's half so the workspace never breaks under other sessions.
+

@@ -1,11 +1,23 @@
 [package]
 name = "apkaudio-plugin-modules-network"
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
+# Still a DISCOVERY.Engine member by this key. The standalone form (no
+# workspace key; apkaudio-ocabin from DATA.ESP32 by rev) is
+# fix/P06-data-standalone.patch, applied together with the engine's half.
 workspace = "../../../DISCOVERY.Engine/SRC"
 
 [dependencies]
-apkaudio-contracts = { path = "../../../NODE.BareMetal/SRC/contracts/rust" }
-serde = { version = "1.0", features = ["derive"] }
+# The one OcaBin reader, shared by DATA.ESP32/NETWORK/NTP/PI; it lives in
+# DATA.ESP32 (SRC/ocabin), which every image that builds this crate copies in.
+apkaudio-ocabin = { path = "../../DATA.ESP32/SRC/ocabin" }
+# Reads NETWORK.json's payload description (announce_fields).
 serde_json = "1.0"
-tokio = { version = "1.36", features = ["full"] }
+
+[build-dependencies]
+apkaudio-ocabin = { path = "../../DATA.ESP32/SRC/ocabin", default-features = false }
+
+[dev-dependencies]
+# The builder the announce test compares against (the reader itself reaches
+# the contract through apkaudio-ocabin).
+apkaudio-contracts = { git = "https://github.com/LikeDotAudio/APK.plugin.SDK", tag = "sdk-v0.5" }

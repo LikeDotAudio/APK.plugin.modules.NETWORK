@@ -1,6 +1,8 @@
 {
   "WiFi_Port": {
     "type": "OcaBin",
+    "schema_version": 1,
+    "phase": "planned",
     "description": {
       "En": "📡 The access point a radio associates with — SSID, band, channel, RSSI."
     },

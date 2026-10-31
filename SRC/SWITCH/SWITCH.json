@@ -1,6 +1,8 @@
 {
   "Switch": {
     "type": "OcaBin",
+    "schema_version": 1,
+    "phase": "planned",
     "description": {
       "En": "🔀 A managed switch on the far end of a cable — ports, VLANs, PoE, neighbours."
     },
