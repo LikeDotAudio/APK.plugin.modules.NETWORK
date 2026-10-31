@@ -22,10 +22,9 @@ Describes what is on the far end of a network interface (router, switch, Wi-Fi p
 | Boundary Integrity | 3 | The announce payload is described in the manifest (`payload.fields`), and the manifests say which topic is live. |
 | Duplication Control | 3 | Shared reader; the announce topic is the contract builder's output, tested here (OsApi side by handoff). |
 | Testing & Contracts | 3 | Tests pin topic = `topics::baremetal`, binding, and table ⊆ payload; row keys measured equal to the publisher's. |
-| Change management | 2 | Crate 0.2.0, `schema_version: 1`; no tags (needs owner). |
+| Change management | 3 | Released as `network-v0.2.0` (crate 0.2.0); manifests carry `schema_version: 1`; no hand-kept counts. |
 Score key: 3 meets the standard · 2 minor gaps · 1 significant gaps · 0 absent / violated.
 
 ## Findings
 1. **Good — the reader enforces the contract.** `apkaudio-ocabin` checks shape, `schema_version`, `phase`, contract-built root and contract grammar, unique topics and layout; `build.rs` compiles the JSON in.
 2. **Good — matches a live publisher.** `…/NETWORK/{node}/announce` is published by `WEB.OsApi/SRC/discovery_sweep.py` with `confirmed: false` rows; `NETWORK.json` now says so (`phase: live`, `implemented_by`, `payload`).
-3. **Waiting on a tag.** DATA.ESP32 is pushed and this crate pins `apkaudio-ocabin` at 35cc7e5 (sdk-v0.6); a standalone clone builds and passes. Release tag `network-v0.2.0` requested.
