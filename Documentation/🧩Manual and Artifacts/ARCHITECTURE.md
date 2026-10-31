@@ -31,10 +31,7 @@ identical set.
 
 ## Reader and dependencies
 
-`build.rs` is one call (`apkaudio_ocabin::build::compile_manifests`). Today the crate is a DISCOVERY.Engine member
-(`workspace = …`) and takes `apkaudio-ocabin` by `path = "../../DATA.ESP32/SRC/ocabin"` (both trees are copied
-into every image that builds the workspace). Its standalone form — no workspace key, `apkaudio-ocabin` by
-`git = APK.plugin.modules.ESP32, rev`, reached through the engine's `SRC/members/DATA.NETWORK` link and a
-`[patch]` entry — is staged as `fix/P06-data-standalone.patch` for the coordinator to apply together with
-`W02-members.sh --data`, so the engine workspace never breaks halfway.
-
+`build.rs` is one call (`apkaudio_ocabin::build::compile_manifests`). The crate is standalone (no workspace key):
+`apkaudio-ocabin` by `git = APK.plugin.modules.ESP32, rev = …`, contracts (dev-dep) by SDK tag. The DISCOVERY.Engine
+workspace reaches it through `SRC/members/DATA.NETWORK` and its `[patch]` resolves `apkaudio-ocabin` to
+`members/DATA.ESP32/ocabin`, so the monorepo and the images build the local reader.

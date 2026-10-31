@@ -16,5 +16,5 @@ Build check: `cd ../../DISCOVERY.Engine/SRC && cargo test -p apkaudio-plugin-mod
 - **Unused deps** — `tokio` and the `apkaudio-contracts` path dependency dropped; contracts are a dev-dependency by SDK tag (the builder the test compares against). Crate 0.2.0. Tags: needs owner.
 - **Router / switch / Wi-Fi topics have no publisher** — said in the data: those three manifests are `"phase": "planned"`.
 - **CC-02** — the marker key is `phase`, not `status`; `check_state_words.py` 0 findings.
-- **Kept by design: engine membership** — standalone form staged (`fix/P06-data-standalone.patch`), applied with the engine's half so the workspace never breaks under other sessions.
+- **Standalone crate (unused deps / relative paths)** — no `workspace =`, `apkaudio-ocabin` by DATA.ESP32 rev (a06c158, applied by W02 from this batch's patch; engine members/ + [patch] 464b00d). Verified: `cd PODS/POD.THICK/DISCOVERY.Engine/SRC && cargo test --locked -p apkaudio-plugin-modules-network` (3 pass).
 

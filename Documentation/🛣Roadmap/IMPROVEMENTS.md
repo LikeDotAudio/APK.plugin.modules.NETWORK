@@ -5,6 +5,6 @@ What this repo should change to meet the standard, most valuable first. Source: 
 
 | # | Improvement | Category | Effort (S/M/L) | Evidence |
 |---|---|---|---|---|
-| 1 | Apply the staged standalone form (`fix/P06-data-standalone.patch`) with the engine's half — Waiting on DISCOVERY.Engine (handoff filed); then push and tag (needs owner). | Coupling & Cohesion / Change management | S | `SRC/Cargo.toml` |
+| 1 | Push DATA.ESP32 (this crate pins `apkaudio-ocabin` at its rev 194ab9d) and tag releases — needs owner. | Change management | S | `SRC/Cargo.toml` `rev` |
 
 Everything else from the audit is delivered — see [🌍Publishing/DELIVERY.md](../%F0%9F%8C%8DPublishing/DELIVERY.md).
