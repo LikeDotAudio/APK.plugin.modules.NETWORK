@@ -19,4 +19,4 @@ apkaudio-ocabin = { git = "https://github.com/LikeDotAudio/APK.plugin.modules.ES
 [dev-dependencies]
 # The builder the announce test compares against (the reader itself reaches
 # the contract through apkaudio-ocabin).
-apkaudio-contracts = { git = "https://github.com/LikeDotAudio/APK.plugin.SDK", tag = "sdk-v0.5" }
+apkaudio-contracts = { git = "https://github.com/LikeDotAudio/APK.plugin.SDK", tag = "sdk-v0.6" }
