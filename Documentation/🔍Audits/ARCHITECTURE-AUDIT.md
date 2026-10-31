@@ -18,7 +18,7 @@ Describes what is on the far end of a network interface (router, switch, Wi-Fi p
 ## Scorecard
 | Category | Score (0–3) | Finding |
 |---|---|---|
-| Coupling & Cohesion | 3 | Standalone: no workspace key, no `../` path; `apkaudio-ocabin` by rev of DATA.ESP32, contracts by SDK tag. |
+| Coupling & Cohesion | 3 | Standalone: no workspace key, no `../` path; `apkaudio-ocabin` by tag `esp32-v0.2.0` of DATA.ESP32, contracts by SDK tag. |
 | Boundary Integrity | 3 | The announce payload is described in the manifest (`payload.fields`), and the manifests say which topic is live. |
 | Duplication Control | 3 | Shared reader; the announce topic is the contract builder's output, tested here (OsApi side by handoff). |
 | Testing & Contracts | 3 | Tests pin topic = `topics::baremetal`, binding, and table ⊆ payload; row keys measured equal to the publisher's. |
