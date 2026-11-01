@@ -1,6 +1,6 @@
 [package]
 name = "apkaudio-plugin-modules-network"
-version = "0.2.0"
+version = "2.0.0"
 edition = "2024"
 # Standalone (plugin_standalone.py shape): no workspace key. The DISCOVERY.Engine
 # workspace reaches it through SRC/members/DATA.NETWORK and its [patch] for
