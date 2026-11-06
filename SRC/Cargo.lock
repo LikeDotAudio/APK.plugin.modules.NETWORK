@@ -10,8 +10,8 @@ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
 name = "apkaudio-contracts"
-version = "2.2.0"
-source = "git+https://github.com/LikeDotAudio/APK.plugin.SDK?tag=sdk-v2.2#6d117bb6f578483a93d820e367ea4471d14849b2"
+version = "2.3.0"
+source = "git+https://github.com/LikeDotAudio/APK.plugin.SDK?tag=sdk-v2.3#46bba0ac561f91d4ba4fbbd8cbb8620f650b41ef"
 dependencies = [
  "regress",
  "serde",
@@ -21,7 +21,7 @@ dependencies = [
 [[package]]
 name = "apkaudio-ocabin"
 version = "2.0.0"
-source = "git+https://github.com/LikeDotAudio/APK.plugin.modules.ESP32?tag=esp32-v2.2.0#382debf5e5ca5b89593ff502c60f211af5371de9"
+source = "git+https://github.com/LikeDotAudio/APK.plugin.modules.ESP32?tag=esp32-v2.3.0#d6a1219b27aef47eb213495bf49d00617d04e0c1"
 dependencies = [
  "apkaudio-contracts",
  "serde_json",
