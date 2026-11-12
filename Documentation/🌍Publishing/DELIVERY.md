@@ -23,5 +23,11 @@ Build check: `cd ../../DISCOVERY.Engine/SRC && cargo test -p apkaudio-plugin-mod
 - **Reader tag moved with the ESP32 releases** — `esp32-v0.3.0` (`76f9c5b`: its ocabin takes `sdk-v0.7`, so the tree no longer builds a second contracts copy at `sdk-v0.6`), then `esp32-v0.3.2` (`d24dab6`: ocabin accepts the ESP32 heartbeat family); the test's contracts dev-dependency is `sdk-v0.7`. Measured 2026-10-31: `git archive HEAD`, extracted alone, `cargo test` resolves `apkaudio-ocabin` at `esp32-v0.3.2#df4559e5` and passes (3). The committed `SRC/Cargo.lock` now records `esp32-v0.3.2#df4559e5` too (LOOSE-standalone-locks, regenerated in a `git archive HEAD` copy against GitHub): `cargo check --locked --all-targets` and `cargo test --locked` (3 pass) succeed standalone.
 - **SDK `sdk-v0.9`** (PLAN-3432.01) — `SRC/Cargo.toml` takes the SDK at `tag = "sdk-v0.9"`; `apkaudio-ocabin` at `esp32-v0.4.0` (each released on `sdk-v0.9`); `SRC/Cargo.lock` re-resolved minimally against GitHub. Verified 2026-10-31: the tree alone (`git archive`, no `.cargo` patch) against GitHub, `cargo test --workspace --locked` in `SRC` — 3 pass; one `apkaudio-contracts` in the lock.
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- pin sdk-v2.4 and the providers re-released on it (ROAD-3731: contracts 2.4.0 published) (`0a0382f`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — on `sdk-v2.0` (contracts 2.0.0); every manifest says 2.0.0; GitHub release `v2.0.0`.
