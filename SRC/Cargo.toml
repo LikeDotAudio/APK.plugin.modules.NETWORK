@@ -9,14 +9,14 @@ edition = "2024"
 [dependencies]
 # The one OcaBin reader, shared by DATA.ESP32/NETWORK/NTP/PI; it lives in
 # DATA.ESP32 (SRC/ocabin), by release tag (bump it after a reader release there).
-apkaudio-ocabin = { git = "https://github.com/LikeDotAudio/APK.plugin.modules.ESP32", tag = "esp32-v2.3.0" }
+apkaudio-ocabin = { git = "https://github.com/LikeDotAudio/APK.plugin.modules.ESP32", tag = "esp32-v2.4.0" }
 # Reads NETWORK.json's payload description (announce_fields).
 serde_json = "1.0"
 
 [build-dependencies]
-apkaudio-ocabin = { git = "https://github.com/LikeDotAudio/APK.plugin.modules.ESP32", tag = "esp32-v2.3.0", default-features = false }
+apkaudio-ocabin = { git = "https://github.com/LikeDotAudio/APK.plugin.modules.ESP32", tag = "esp32-v2.4.0", default-features = false }
 
 [dev-dependencies]
 # The builder the announce test compares against (the reader itself reaches
 # the contract through apkaudio-ocabin).
-apkaudio-contracts = { git = "https://github.com/LikeDotAudio/APK.plugin.SDK", tag = "sdk-v2.3" }
+apkaudio-contracts = { git = "https://github.com/LikeDotAudio/APK.plugin.SDK", tag = "sdk-v2.4" }
