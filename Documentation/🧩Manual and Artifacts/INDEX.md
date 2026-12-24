@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — DATA.NETWORK |
+| [INTERFACES.md](INTERFACES.md) | APK.plugin.modules.NETWORK — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — DATA.NETWORK |
 <!-- /wiki:index -->
