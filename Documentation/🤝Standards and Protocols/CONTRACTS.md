@@ -52,3 +52,17 @@ The rules are those of `apkaudio-ocabin` (APK.plugin.modules.ESP32 `SRC/ocabin/s
 ## Shared contracts and standards
 
 `apkaudio-contracts` tag `sdk-v2.5` (topic grammar) and `apkaudio-ocabin` tag `esp32-v2.5.0` (`SRC/Cargo.toml`). Field classes use AES70 names.
+
+## Declared manifest values
+
+| Item | Value | Kept at |
+|---|---|---|
+| Announcement encoding | JSON object, retained, one for each physical interface | `SRC/NETWORK.json:7-9` |
+| `Candidates` topic | `APK.audio/System/BareMetal/NETWORK/+/announce` (wildcard) | `SRC/NETWORK.json:77` |
+| Interface text of the root frame | "One per physical interface on the host" | `SRC/NETWORK.json:65` |
+
+## Audit coverage
+
+Read for this audit (comment-only and blank lines and test modules skipped): `README.md`, `SRC/Cargo.toml`, `SRC/build.rs`, `SRC/src/lib.rs`, `SRC/src/main.rs`, `SRC/NETWORK.json`, `SRC/ROUTER/ROUTER.json` (one sample of the three kind manifests).
+
+Not read: `SRC/SWITCH/SWITCH.json`, `SRC/WIFI PORT/WIFI PORT.json` (same format as `ROUTER.json`), `SRC/Cargo.lock`, test modules. The consumer code in WEB.OsApi is in a different repository and was not read in this audit; its names above come from the earlier page.
